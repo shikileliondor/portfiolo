@@ -1,0 +1,70 @@
+# Docker (Laravel Sail) : PHP 8.4 + MySQL 8.4
+# Le .env reste celui de XAMPP : les réglages propres à Docker sont posés ici
+# en variables d'environnement, qui priment sur le .env dans le conteneur.
+#
+# Site : http://localhost:8000   MySQL depuis Windows : 127.0.0.1:3307
+services:
+    laravel.test:
+        build:
+            context: ./vendor/laravel/sail/runtimes/8.4
+            dockerfile: Dockerfile
+            args:
+                WWWGROUP: '${WWWGROUP:-1000}'
+        image: sail-8.4/app
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
+        ports:
+            - '${APP_PORT:-8000}:80'
+        environment:
+            WWWUSER: '${WWWUSER:-1000}'
+            LARAVEL_SAIL: 1
+            # --no-reload : sinon artisan serve retire ces variables et relit le .env XAMPP
+            SUPERVISOR_PHP_COMMAND: '/usr/bin/php -d variables_order=EGPCS -d opcache.enable_cli=1 /var/www/html/artisan serve --host=0.0.0.0 --port=80 --no-reload'
+            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
+            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
+            APP_URL: 'http://localhost:${APP_PORT:-8000}'
+            DB_CONNECTION: mysql
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_DATABASE: '${DB_DATABASE:-porfolio}'
+            DB_USERNAME: sail
+            DB_PASSWORD: password
+        volumes:
+            - '.:/var/www/html'
+            # vendor et node_modules Linux, séparés de ceux de Windows (bien plus rapide)
+            - 'sail-vendor:/var/www/html/vendor'
+            - 'sail-node-modules:/var/www/html/node_modules'
+        networks:
+            - sail
+        depends_on:
+            mysql:
+                condition: service_healthy
+    mysql:
+        image: 'mysql:8.4'
+        ports:
+            - '${FORWARD_DB_PORT:-3307}:3306'
+        environment:
+            MYSQL_ROOT_PASSWORD: password
+            MYSQL_ROOT_HOST: '%'
+            MYSQL_DATABASE: '${DB_DATABASE:-porfolio}'
+            MYSQL_USER: sail
+            MYSQL_PASSWORD: password
+        volumes:
+            - 'sail-mysql:/var/lib/mysql'
+        networks:
+            - sail
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-ppassword']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+networks:
+    sail:
+        driver: bridge
+volumes:
+    sail-mysql:
+        driver: local
+    sail-vendor:
+        driver: local
+    sail-node-modules:
+        driver: local

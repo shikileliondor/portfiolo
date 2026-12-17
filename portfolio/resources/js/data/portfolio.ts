@@ -258,7 +258,6 @@ export const facts: Fact[] = [
         label: 'Projets présentés',
     },
     { value: 'Web + Mobile', label: 'Deux terrains de jeu' },
-    { value: '2024 → 2026', label: 'Période des réalisations' },
     { value: 'Abidjan', label: 'Basé en Côte d’Ivoire' },
 ];
 
@@ -293,7 +292,6 @@ export const education: TimelineItem[] = [
         place: 'Pigier Côte d’Ivoire',
         period: 'Session 2025',
         badge: 'Admissible',
-        details: ['Soutenance prévue en décembre 2026.'],
     },
     {
         title: 'Certification MOS Office 365 Expert',

@@ -5,18 +5,77 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-heading: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+        'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Red & white palette */
+    --color-paper: #ffffff;
+    --color-ink: #171212;
+    --color-ink-soft: #5c5252;
+    --color-line: #eee6e6;
+    --color-brand: #d71921;
+    --color-brand-deep: #a3121a;
+    --color-brand-soft: #fff1f1;
 }
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+}
+
+body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+}
+
+::selection {
+    background-color: var(--color-brand);
+    color: #ffffff;
 }
 
 :focus-visible {
-    outline: 2px solid #65a7ff;
+    outline: 2px solid var(--color-brand);
     outline-offset: 4px;
+}
+
+/* Dot grid behind the page, fading out toward the edges. */
+.dot-grid {
+    background-image: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--color-brand) 28%, transparent) 1px,
+        transparent 1.4px
+    );
+    background-size: 22px 22px;
+    mask-image: radial-gradient(
+        ellipse 70% 60% at 50% 40%,
+        #000 30%,
+        transparent 100%
+    );
+}
+
+/* Moving red gradient on the last name. */
+.text-gradient {
+    background-image: linear-gradient(
+        90deg,
+        var(--color-brand) 0%,
+        var(--color-brand-deep) 35%,
+        #e8424a 65%,
+        var(--color-brand) 100%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: gradient-pan 6s linear infinite;
+}
+
+@keyframes gradient-pan {
+    to {
+        background-position: -200% 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

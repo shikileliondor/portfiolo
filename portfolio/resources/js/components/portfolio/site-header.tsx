@@ -1,7 +1,10 @@
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { navigation, profile } from '@/data/portfolio';
+import { LanguageSwitch } from '@/components/portfolio/language-switch';
+import { profile } from '@/data/portfolio';
+import { navigation, ui } from '@/data/ui';
+import { useLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /** Highlights the nav link of the section currently in the middle of the screen. */
@@ -37,6 +40,7 @@ function useActiveSection(ids: readonly string[]) {
 const sectionIds = navigation.map((item) => item.id);
 
 export function SiteHeader() {
+    const { t } = useLocale();
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const active = useActiveSection(sectionIds);
@@ -79,7 +83,7 @@ export function SiteHeader() {
                 <a
                     href="#accueil"
                     className="font-heading text-2xl font-bold tracking-tight md:text-3xl"
-                    aria-label={`${profile.brand}, retour en haut de page`}
+                    aria-label={`${profile.brand}, ${t(ui.header.home)}`}
                     onClick={() => setMenuOpen(false)}
                 >
                     {profile.brand}
@@ -87,7 +91,7 @@ export function SiteHeader() {
                 </a>
 
                 <nav
-                    aria-label="Navigation principale"
+                    aria-label={t(ui.header.mainNav)}
                     className="hidden md:block"
                 >
                     <ul className="flex items-center gap-1">
@@ -105,7 +109,7 @@ export function SiteHeader() {
                                             : 'text-ink-soft',
                                     )}
                                 >
-                                    {item.label}
+                                    {t(item.label)}
                                     {active === item.id && (
                                         <motion.span
                                             layoutId="nav-underline"
@@ -118,35 +122,42 @@ export function SiteHeader() {
                     </ul>
                 </nav>
 
-                <a
-                    href={profile.cv.href}
-                    download={profile.cv.fileName}
-                    className="hidden rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-deep md:inline-flex"
-                >
-                    Mon CV
-                </a>
+                <div className="flex items-center gap-3">
+                    <LanguageSwitch />
 
-                <button
-                    type="button"
-                    className="inline-flex size-10 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:border-brand hover:text-brand md:hidden"
-                    aria-expanded={menuOpen}
-                    aria-controls="mobile-menu"
-                    aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-                    onClick={() => setMenuOpen((open) => !open)}
-                >
-                    {menuOpen ? (
-                        <X className="size-5" />
-                    ) : (
-                        <Menu className="size-5" />
-                    )}
-                </button>
+                    <a
+                        href={profile.cv.href}
+                        download={profile.cv.fileName}
+                        hrefLang="fr"
+                        className="hidden rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-deep md:inline-flex"
+                    >
+                        {t(ui.header.cv)}
+                    </a>
+
+                    <button
+                        type="button"
+                        className="inline-flex size-10 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:border-brand hover:text-brand md:hidden"
+                        aria-expanded={menuOpen}
+                        aria-controls="mobile-menu"
+                        aria-label={t(
+                            menuOpen ? ui.header.closeMenu : ui.header.openMenu,
+                        )}
+                        onClick={() => setMenuOpen((open) => !open)}
+                    >
+                        {menuOpen ? (
+                            <X className="size-5" />
+                        ) : (
+                            <Menu className="size-5" />
+                        )}
+                    </button>
+                </div>
             </div>
 
             <AnimatePresence>
                 {menuOpen && (
                     <motion.nav
                         id="mobile-menu"
-                        aria-label="Navigation mobile"
+                        aria-label={t(ui.header.mobileNav)}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
@@ -164,7 +175,7 @@ export function SiteHeader() {
                                         <span className="font-mono text-xs font-normal text-brand">
                                             {String(index + 1).padStart(2, '0')}
                                         </span>
-                                        {item.label}
+                                        {t(item.label)}
                                     </a>
                                 </li>
                             ))}
@@ -172,9 +183,10 @@ export function SiteHeader() {
                                 <a
                                     href={profile.cv.href}
                                     download={profile.cv.fileName}
+                                    hrefLang="fr"
                                     className="flex justify-center rounded-lg bg-brand px-4 py-3 font-medium text-white"
                                 >
-                                    Télécharger mon CV
+                                    {t(ui.downloadCv)}
                                 </a>
                             </li>
                         </ul>

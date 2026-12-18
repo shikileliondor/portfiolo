@@ -1,6 +1,8 @@
 import { ArrowDown, Download, Mail } from 'lucide-react';
 import { motion } from 'motion/react';
 import { profile } from '@/data/portfolio';
+import { ui } from '@/data/ui';
+import { useLocale } from '@/lib/i18n';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -36,10 +38,12 @@ type HeroProps = {
 };
 
 export function Hero({ ready = true }: HeroProps) {
+    const { t } = useLocale();
+
     return (
         <section
             id="accueil"
-            aria-label="Présentation"
+            aria-label={t(ui.hero.label)}
             className="relative flex min-h-dvh flex-col items-center px-5 pt-28 pb-8 md:pt-36"
         >
             <div
@@ -61,7 +65,7 @@ export function Hero({ ready = true }: HeroProps) {
                             <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />
                             <span className="relative inline-flex size-2 rounded-full bg-brand" />
                         </span>
-                        {profile.availability}
+                        {t(profile.availability)}
                     </p>
 
                     <h1 className="mt-6 font-heading text-[clamp(2.5rem,9vw,4.75rem)] leading-[1.02] font-bold tracking-tight">
@@ -72,14 +76,14 @@ export function Hero({ ready = true }: HeroProps) {
                     </h1>
 
                     <p className="mt-3 text-xl font-light tracking-wide text-ink-soft sm:text-2xl">
-                        {profile.role.lead}{' '}
+                        {t(profile.role.lead)}{' '}
                         <span className="font-medium whitespace-nowrap text-ink">
                             {profile.role.highlight}
                         </span>
                     </p>
 
                     <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-                        {profile.intro}
+                        {t(profile.intro)}
                     </p>
                 </motion.div>
 
@@ -94,15 +98,16 @@ export function Hero({ ready = true }: HeroProps) {
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-6 py-3 font-medium text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-deep"
                     >
                         <Mail className="size-4" />
-                        Me contacter
+                        {t(ui.hero.contact)}
                     </a>
                     <a
                         href={profile.cv.href}
                         download={profile.cv.fileName}
+                        hrefLang="fr"
                         className="inline-flex items-center justify-center gap-2 rounded-lg border border-ink/15 bg-white px-6 py-3 font-medium transition hover:-translate-y-0.5 hover:border-brand hover:text-brand"
                     >
                         <Download className="size-4" />
-                        Télécharger mon CV
+                        {t(ui.downloadCv)}
                     </a>
                 </motion.div>
             </div>
@@ -114,7 +119,7 @@ export function Hero({ ready = true }: HeroProps) {
                 transition={{ duration: 0.6, delay: 0.6 }}
                 className="relative mt-10 flex flex-col items-center gap-2 font-mono text-xs tracking-[0.3em] text-ink-soft transition-colors hover:text-brand"
             >
-                SCROLL
+                {ui.hero.scroll}
                 <ArrowDown className="size-4 animate-bounce" />
             </motion.a>
         </section>

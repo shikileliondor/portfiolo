@@ -5,9 +5,12 @@ import { SiGithub } from 'react-icons/si';
 import { Reveal } from '@/components/portfolio/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import { contact, profile, socials } from '@/data/portfolio';
+import { sections, ui } from '@/data/ui';
+import type { Label } from '@/lib/i18n';
+import { useLocale } from '@/lib/i18n';
 
 type ContactItem = {
-    label: string;
+    label: Label;
     value: string;
     icon: ReactNode;
     href?: string;
@@ -15,7 +18,7 @@ type ContactItem = {
 
 const items: ContactItem[] = [
     {
-        label: 'E-mail',
+        label: ui.contact.email,
         value: profile.email,
         icon: <Mail className="size-5" />,
         href: `mailto:${profile.email}`,
@@ -33,7 +36,7 @@ const items: ContactItem[] = [
         href: socials.github,
     },
     {
-        label: 'Localisation',
+        label: ui.contact.location,
         value: profile.location,
         icon: <MapPin className="size-5" />,
     },
@@ -43,6 +46,7 @@ const cardClass =
     'group flex h-full flex-col gap-4 rounded-xl border border-white/20 bg-white/10 p-5 text-left transition duration-300';
 
 function ContactCard({ item }: { item: ContactItem }) {
+    const { t } = useLocale();
     const content = (
         <>
             <span className="flex items-center justify-between">
@@ -55,7 +59,7 @@ function ContactCard({ item }: { item: ContactItem }) {
             </span>
             <span>
                 <span className="block font-mono text-xs tracking-wider uppercase">
-                    {item.label}
+                    {t(item.label)}
                 </span>
                 <span className="mt-1 block font-medium break-words">
                     {item.value}
@@ -83,6 +87,8 @@ function ContactCard({ item }: { item: ContactItem }) {
 }
 
 export function Contact() {
+    const { t } = useLocale();
+
     return (
         <section
             id="contact"
@@ -98,21 +104,21 @@ export function Contact() {
                 <div className="relative mx-auto max-w-5xl">
                     <SectionHeading
                         index={5}
-                        label="Contact"
-                        title={contact.title}
+                        label={t(sections.contact.label)}
+                        title={t(contact.title)}
                         titleId="contact-title"
                         inverted
                     />
 
                     <Reveal className="-mt-4 mb-12 text-center">
                         <p className="mx-auto max-w-xl text-lg leading-relaxed text-balance text-white">
-                            {contact.text}
+                            {t(contact.text)}
                         </p>
                     </Reveal>
 
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {items.map((item, itemIndex) => (
-                            <li key={item.label}>
+                            <li key={item.href ?? item.value}>
                                 <Reveal
                                     delay={itemIndex * 0.06}
                                     className="h-full"
@@ -129,15 +135,16 @@ export function Contact() {
                             className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 font-medium text-brand shadow-sm transition hover:-translate-y-0.5 hover:bg-ink hover:text-white"
                         >
                             <Mail className="size-4" />
-                            Écrire un e-mail
+                            {t(ui.contact.write)}
                         </a>
                         <a
                             href={profile.cv.href}
                             download={profile.cv.fileName}
+                            hrefLang="fr"
                             className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/40 px-6 py-3 font-medium transition hover:-translate-y-0.5 hover:bg-white/10"
                         >
                             <Download className="size-4" />
-                            Télécharger mon CV
+                            {t(ui.downloadCv)}
                         </a>
                     </Reveal>
                 </div>

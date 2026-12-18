@@ -1,9 +1,13 @@
 import { Reveal } from '@/components/portfolio/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import { skillGroups } from '@/data/portfolio';
+import { sections } from '@/data/ui';
+import { useLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export function Skills() {
+    const { t } = useLocale();
+
     return (
         <section
             id="competences"
@@ -13,15 +17,15 @@ export function Skills() {
             <div className="mx-auto max-w-6xl">
                 <SectionHeading
                     index={2}
-                    label="Compétences"
-                    title="Technologies & outils"
+                    label={t(sections.skills.label)}
+                    title={t(sections.skills.title)}
                     titleId="competences-title"
                 />
 
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {skillGroups.map((group, groupIndex) => (
                         <li
-                            key={group.label}
+                            key={group.label.fr}
                             className={cn(
                                 group.wide && 'sm:col-span-2 lg:col-span-3',
                             )}
@@ -37,7 +41,7 @@ export function Skills() {
                                 <div>
                                     <div className="flex items-baseline justify-between gap-4">
                                         <h3 className="font-heading text-xl font-semibold">
-                                            {group.label}
+                                            {t(group.label)}
                                         </h3>
                                         <span className="font-mono text-xs text-brand">
                                             {String(groupIndex + 1).padStart(
@@ -52,7 +56,7 @@ export function Skills() {
                                     />
                                     {group.note && (
                                         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                                            {group.note}
+                                            {t(group.note)}
                                         </p>
                                     )}
                                 </div>
@@ -64,10 +68,10 @@ export function Skills() {
                                 >
                                     {group.items.map((item) => (
                                         <li
-                                            key={item}
+                                            key={t(item)}
                                             className="rounded-md border border-line bg-white px-3 py-1.5 text-sm text-ink transition-colors hover:border-brand hover:text-brand"
                                         >
-                                            {item}
+                                            {t(item)}
                                         </li>
                                     ))}
                                 </ul>

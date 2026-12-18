@@ -7,6 +7,9 @@ import { Reveal } from '@/components/portfolio/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import { mobileProjects, projectsNote, webProjects } from '@/data/portfolio';
 import type { MobileProject, WebProject } from '@/data/portfolio';
+import { sections, ui } from '@/data/ui';
+import type { Label } from '@/lib/i18n';
+import { useLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const SWIPE_THRESHOLD = 70;
@@ -22,34 +25,29 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const groups = [
     {
         id: 'projets-web',
-        tag: 'Web',
-        title: 'Sites & applications web',
+        ...ui.projects.web,
         count: webProjects.length,
-        unit: 'projets',
     },
     {
         id: 'projets-mobile',
-        tag: 'Mobile',
-        title: 'Applications mobiles',
+        ...ui.projects.mobile,
         count: mobileProjects.length,
-        unit: 'applications',
     },
 ] as const;
 
 type Group = (typeof groups)[number];
 
-function StackList({ stack }: { stack: string[] }) {
+function StackList({ stack }: { stack: Label[] }) {
+    const { t } = useLocale();
+
     return (
-        <ul
-            className="flex flex-wrap gap-2"
-            aria-label="Technologies utilisées"
-        >
+        <ul className="flex flex-wrap gap-2" aria-label={t(ui.projects.stack)}>
             {stack.map((technology) => (
                 <li
-                    key={technology}
+                    key={t(technology)}
                     className="rounded-md border border-line px-2.5 py-1 font-mono text-xs text-ink"
                 >
-                    {technology}
+                    {t(technology)}
                 </li>
             ))}
         </ul>
@@ -57,6 +55,8 @@ function StackList({ stack }: { stack: string[] }) {
 }
 
 function GroupHeader({ group }: { group: Group }) {
+    const { t } = useLocale();
+
     return (
         <Reveal className="mb-8 flex items-end justify-between gap-4 border-b border-line pb-4">
             <div>
@@ -65,12 +65,12 @@ function GroupHeader({ group }: { group: Group }) {
                     id={`${group.id}-title`}
                     className="mt-1 font-heading text-2xl font-semibold tracking-tight sm:text-3xl"
                 >
-                    {group.title}
+                    {t(group.title)}
                 </h3>
             </div>
             <p className="shrink-0 font-mono text-sm text-ink-soft">
                 <span className="text-brand">{pad(group.count)}</span>{' '}
-                {group.unit}
+                {t(group.unit)}
             </p>
         </Reveal>
     );
@@ -79,6 +79,9 @@ function GroupHeader({ group }: { group: Group }) {
 /* ---------- Web: browser frames in a carousel ---------- */
 
 function BrowserFrame({ project }: { project: WebProject }) {
+    const { t, pick } = useLocale();
+    const preview = pick(ui.projects.preview)(t(project.name));
+
     return (
         <div className="w-full max-w-lg overflow-hidden rounded-lg border border-line bg-white shadow-[0_30px_60px_-25px_rgba(23,18,18,0.35)]">
             <div className="flex h-8 items-center gap-1.5 border-b border-line px-3">
@@ -92,7 +95,7 @@ function BrowserFrame({ project }: { project: WebProject }) {
             {project.image ? (
                 <img
                     src={project.image}
-                    alt={project.imageAlt ?? `Aperçu de ${project.name}`}
+                    alt={project.imageAlt ? t(project.imageAlt) : preview}
                     loading="lazy"
                     decoding="async"
                     draggable={false}
@@ -106,7 +109,7 @@ function BrowserFrame({ project }: { project: WebProject }) {
             ) : (
                 <div
                     role="img"
-                    aria-label={`Aperçu de ${project.name}`}
+                    aria-label={preview}
                     className="relative flex aspect-16/10 w-full flex-col items-center justify-center gap-2 overflow-hidden bg-ink text-white"
                 >
                     <div
@@ -114,7 +117,7 @@ function BrowserFrame({ project }: { project: WebProject }) {
                         className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.14)_1px,transparent_1.4px)] bg-size-[22px_22px]"
                     />
                     <span className="relative font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-                        {project.name}
+                        {t(project.name)}
                         <span className="text-brand">.</span>
                     </span>
                     <span className="relative font-mono text-xs text-white/70">
@@ -127,6 +130,7 @@ function BrowserFrame({ project }: { project: WebProject }) {
 }
 
 function WebCarousel({ projects }: { projects: WebProject[] }) {
+    const { t, pick } = useLocale();
     const [[index, direction], setSlide] = useState<[number, number]>([0, 0]);
     const total = projects.length;
     const project = projects[index];
@@ -158,8 +162,8 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
     return (
         <div
             role="region"
-            aria-roledescription="carrousel"
-            aria-label="Projets web"
+            aria-roledescription={t(ui.projects.carousel)}
+            aria-label={t(ui.projects.carouselLabel)}
             tabIndex={0}
             onKeyDown={onKeyDown}
             className="rounded-2xl outline-offset-8"
@@ -167,7 +171,7 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
             <div className="overflow-hidden rounded-2xl border border-line bg-white">
                 <AnimatePresence mode="wait" initial={false} custom={direction}>
                     <motion.article
-                        key={project.name}
+                        key={project.domain}
                         custom={direction}
                         variants={slideVariants}
                         initial="enter"
@@ -178,8 +182,12 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
                             ease: [0.22, 1, 0.36, 1],
                         }}
                         role="group"
-                        aria-roledescription="diapositive"
-                        aria-label={`${index + 1} sur ${total} : ${project.name}`}
+                        aria-roledescription={t(ui.projects.slide)}
+                        aria-label={pick(ui.projects.slideLabel)(
+                            index + 1,
+                            total,
+                            t(project.name),
+                        )}
                         className="grid lg:grid-cols-[1.1fr_0.9fr]"
                     >
                         <motion.div
@@ -200,13 +208,13 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
 
                         <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
                             <p className="w-fit rounded-lg bg-brand-soft px-3 py-1 font-mono text-xs leading-relaxed text-brand">
-                                {project.category}
+                                {t(project.category)}
                             </p>
                             <h4 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-                                {project.name}
+                                {t(project.name)}
                             </h4>
                             <p className="leading-relaxed text-ink-soft">
-                                {project.description}
+                                {t(project.description)}
                             </p>
                             <StackList stack={project.stack} />
                             {project.url && (
@@ -216,7 +224,7 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
                                     rel="noreferrer"
                                     className="group relative inline-flex w-fit items-center gap-2 border-b-2 border-brand pb-0.5 font-medium text-ink transition-colors after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-brand"
                                 >
-                                    Voir le site
+                                    {t(ui.projects.visit)}
                                     <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                 </a>
                             )}
@@ -230,7 +238,7 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
                     <button
                         type="button"
                         onClick={() => paginate(-1)}
-                        aria-label="Projet précédent"
+                        aria-label={t(ui.projects.previous)}
                         className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-white transition-colors hover:border-brand hover:bg-brand hover:text-white"
                     >
                         <ArrowLeft className="size-4" />
@@ -238,7 +246,7 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
                     <button
                         type="button"
                         onClick={() => paginate(1)}
-                        aria-label="Projet suivant"
+                        aria-label={t(ui.projects.next)}
                         className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-white transition-colors hover:border-brand hover:bg-brand hover:text-white"
                     >
                         <ArrowRight className="size-4" />
@@ -248,10 +256,10 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
                 <div className="hidden items-center gap-2 sm:flex">
                     {projects.map((item, itemIndex) => (
                         <button
-                            key={item.name}
+                            key={item.domain}
                             type="button"
                             onClick={() => goTo(itemIndex)}
-                            aria-label={`Voir ${item.name}`}
+                            aria-label={pick(ui.projects.show)(t(item.name))}
                             aria-current={
                                 itemIndex === index ? 'true' : undefined
                             }
@@ -280,6 +288,8 @@ function WebCarousel({ projects }: { projects: WebProject[] }) {
 /* ---------- Mobile: phone frames side by side ---------- */
 
 function MobileCard({ project }: { project: MobileProject }) {
+    const { t } = useLocale();
+
     return (
         <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:border-brand/40 hover:shadow-[0_24px_60px_-35px_rgba(215,25,33,0.5)]">
             <div className="relative flex h-96 items-end justify-center overflow-hidden bg-brand-soft px-6 pt-8 sm:h-105">
@@ -290,7 +300,7 @@ function MobileCard({ project }: { project: MobileProject }) {
                 <div className="relative aspect-18/39 h-full translate-y-6 overflow-hidden rounded-t-[1.75rem] border-[6px] border-b-0 border-ink bg-ink shadow-[0_30px_60px_-25px_rgba(23,18,18,0.55)] transition-transform duration-500 group-hover:translate-y-2">
                     <img
                         src={project.image}
-                        alt={project.imageAlt}
+                        alt={t(project.imageAlt)}
                         loading="lazy"
                         decoding="async"
                         className="size-full object-cover object-top"
@@ -299,13 +309,13 @@ function MobileCard({ project }: { project: MobileProject }) {
             </div>
             <div className="flex flex-1 flex-col gap-3 border-t border-line p-6">
                 <p className="w-fit rounded-lg bg-brand-soft px-3 py-1 font-mono text-xs leading-relaxed text-brand">
-                    {project.category}
+                    {t(project.category)}
                 </p>
                 <h4 className="font-heading text-2xl font-semibold tracking-tight">
-                    {project.name}
+                    {t(project.name)}
                 </h4>
                 <p className="flex-1 leading-relaxed text-ink-soft">
-                    {project.description}
+                    {t(project.description)}
                 </p>
                 <StackList stack={project.stack} />
             </div>
@@ -314,6 +324,8 @@ function MobileCard({ project }: { project: MobileProject }) {
 }
 
 function MobileShowcase({ projects }: { projects: MobileProject[] }) {
+    const { t } = useLocale();
+
     // One reveal for the whole row: per-card reveals left the off-screen
     // cards invisible on phones, so nothing hinted that the row scrolls.
     return (
@@ -321,7 +333,7 @@ function MobileShowcase({ projects }: { projects: MobileProject[] }) {
             <ul className="-mx-5 flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
                 {projects.map((project) => (
                     <li
-                        key={project.name}
+                        key={project.image}
                         className="w-[82%] shrink-0 snap-center sm:w-[60%] md:w-auto"
                     >
                         <MobileCard project={project} />
@@ -332,7 +344,7 @@ function MobileShowcase({ projects }: { projects: MobileProject[] }) {
                 aria-hidden="true"
                 className="mt-2 text-center font-mono text-xs text-ink-soft md:hidden"
             >
-                Glissez pour voir la suite →
+                {t(ui.projects.swipe)}
             </p>
         </Reveal>
     );
@@ -356,6 +368,7 @@ function GroupBlock({
 }
 
 export function Projects() {
+    const { t } = useLocale();
     const [web, mobile] = groups;
 
     return (
@@ -367,14 +380,14 @@ export function Projects() {
             <div className="mx-auto max-w-6xl">
                 <SectionHeading
                     index={1}
-                    label="Projets"
-                    title="Réalisations"
+                    label={t(sections.projects.label)}
+                    title={t(sections.projects.title)}
                     titleId="projets-title"
                 />
 
                 <Reveal className="-mt-4 mb-14 flex justify-center">
                     <nav
-                        aria-label="Types de projets"
+                        aria-label={t(ui.projects.types)}
                         className="inline-flex gap-1 rounded-full border border-line bg-white p-1"
                     >
                         {groups.map((group) => (
@@ -405,7 +418,7 @@ export function Projects() {
                 </div>
 
                 <p className="mt-12 text-center text-sm text-ink-soft">
-                    {projectsNote}
+                    {t(projectsNote)}
                 </p>
             </div>
         </section>

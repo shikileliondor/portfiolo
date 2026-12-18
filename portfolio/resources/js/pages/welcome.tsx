@@ -11,10 +11,13 @@ import { SiteFooter } from '@/components/portfolio/site-footer';
 import { SiteHeader } from '@/components/portfolio/site-header';
 import { Skills } from '@/components/portfolio/skills';
 import { profile } from '@/data/portfolio';
+import { ui } from '@/data/ui';
+import { LocaleProvider, useLocale } from '@/lib/i18n';
 
-export default function Welcome() {
+function Portfolio() {
+    const { t } = useLocale();
     const fullName = `${profile.firstName} ${profile.lastName}`;
-    const role = `${profile.role.lead} ${profile.role.highlight}`;
+    const role = `${t(profile.role.lead)} ${profile.role.highlight}`;
     const [loaded, setLoaded] = useState(false);
     const handleLoaded = useCallback(() => setLoaded(true), []);
 
@@ -24,7 +27,7 @@ export default function Welcome() {
                 <meta
                     head-key="description"
                     name="description"
-                    content={profile.intro}
+                    content={t(profile.intro)}
                 />
             </Head>
 
@@ -37,7 +40,7 @@ export default function Welcome() {
                     href="#contenu"
                     className="sr-only rounded-lg bg-brand px-4 py-2 font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
                 >
-                    Aller au contenu
+                    {t(ui.skipLink)}
                 </a>
 
                 <SiteHeader />
@@ -54,5 +57,13 @@ export default function Welcome() {
                 <SiteFooter />
             </MotionConfig>
         </>
+    );
+}
+
+export default function Welcome() {
+    return (
+        <LocaleProvider>
+            <Portfolio />
+        </LocaleProvider>
     );
 }

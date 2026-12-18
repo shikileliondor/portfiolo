@@ -2,6 +2,8 @@ import { Reveal } from '@/components/portfolio/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import { education, experience, interests, languages } from '@/data/portfolio';
 import type { TimelineItem } from '@/data/portfolio';
+import { sections, ui } from '@/data/ui';
+import { useLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 function ColumnTitle({
@@ -33,52 +35,55 @@ function Timeline({
     items: TimelineItem[];
     labelledBy: string;
 }) {
+    const { t } = useLocale();
+
     return (
         <ol
             aria-labelledby={labelledBy}
             className="ml-1.5 border-l-2 border-line"
         >
             {items.map((item, index) => (
-                <li key={item.title} className="relative pb-10 pl-8 last:pb-0">
+                <li
+                    key={item.title.fr}
+                    className="relative pb-10 pl-8 last:pb-0"
+                >
                     <Reveal delay={index * 0.08}>
                         <span
                             aria-hidden="true"
                             className={cn(
                                 'absolute top-1 -left-1.75 size-3 rounded-full border-2 border-brand',
-                                item.badge === 'En poste'
-                                    ? 'bg-brand'
-                                    : 'bg-white',
+                                item.current ? 'bg-brand' : 'bg-white',
                             )}
                         />
                         {(item.period ?? item.badge) && (
                             <div className="flex flex-wrap items-center gap-2">
                                 {item.period && (
                                     <p className="font-mono text-xs text-brand">
-                                        {item.period}
+                                        {t(item.period)}
                                     </p>
                                 )}
                                 {item.badge && (
                                     <span className="rounded-full bg-brand px-2 py-0.5 font-mono text-[10px] tracking-wider text-white uppercase">
-                                        {item.badge}
+                                        {t(item.badge)}
                                     </span>
                                 )}
                             </div>
                         )}
                         <h4 className="mt-2 font-heading text-xl font-semibold tracking-tight">
-                            {item.title}
+                            {t(item.title)}
                         </h4>
                         <p className="mt-1 text-sm text-ink-soft">
-                            {item.place}
+                            {t(item.place)}
                         </p>
                         {item.details && (
                             <ul className="mt-4 space-y-2 leading-relaxed text-ink-soft">
                                 {item.details.map((detail) => (
-                                    <li key={detail} className="flex gap-3">
+                                    <li key={detail.fr} className="flex gap-3">
                                         <span
                                             aria-hidden="true"
                                             className="mt-3 h-px w-3 shrink-0 bg-brand"
                                         />
-                                        {detail}
+                                        {t(detail)}
                                     </li>
                                 ))}
                             </ul>
@@ -91,6 +96,8 @@ function Timeline({
 }
 
 export function Experience() {
+    const { t } = useLocale();
+
     return (
         <section
             id="parcours"
@@ -100,16 +107,16 @@ export function Experience() {
             <div className="mx-auto max-w-6xl">
                 <SectionHeading
                     index={4}
-                    label="Parcours"
-                    title="Expérience & formation"
+                    label={t(sections.experience.label)}
+                    title={t(sections.experience.title)}
                     titleId="parcours-title"
                 />
 
                 <div className="grid gap-16 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
                     <div>
                         <ColumnTitle
-                            tag="Expérience"
-                            title="Expérience professionnelle"
+                            tag={t(ui.experience.work.tag)}
+                            title={t(ui.experience.work.title)}
                             id="parcours-experience"
                         />
                         <Timeline
@@ -121,8 +128,8 @@ export function Experience() {
                     <div className="space-y-12">
                         <div>
                             <ColumnTitle
-                                tag="Formation"
-                                title="Diplômes & certification"
+                                tag={t(ui.experience.education.tag)}
+                                title={t(ui.experience.education.title)}
                                 id="parcours-formation"
                             />
                             <Timeline
@@ -134,16 +141,16 @@ export function Experience() {
                         <Reveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                             <div className="rounded-xl border border-line bg-white p-6">
                                 <h3 className="font-heading text-lg font-semibold">
-                                    Langues
+                                    {t(ui.experience.languages)}
                                 </h3>
                                 <dl className="mt-4 space-y-3">
                                     {languages.map((language) => (
-                                        <div key={language.name}>
+                                        <div key={language.name.fr}>
                                             <dt className="font-medium">
-                                                {language.name}
+                                                {t(language.name)}
                                             </dt>
                                             <dd className="text-sm text-ink-soft">
-                                                {language.level}
+                                                {t(language.level)}
                                             </dd>
                                         </div>
                                     ))}
@@ -151,15 +158,15 @@ export function Experience() {
                             </div>
                             <div className="rounded-xl border border-line bg-white p-6">
                                 <h3 className="font-heading text-lg font-semibold">
-                                    Centres d’intérêt
+                                    {t(ui.experience.interests)}
                                 </h3>
                                 <ul className="mt-4 flex flex-wrap gap-2">
                                     {interests.map((interest) => (
                                         <li
-                                            key={interest}
+                                            key={interest.fr}
                                             className="rounded-md border border-line px-3 py-1.5 text-sm"
                                         >
-                                            {interest}
+                                            {t(interest)}
                                         </li>
                                     ))}
                                 </ul>

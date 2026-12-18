@@ -10,6 +10,9 @@ const styles = read('resources/css/app.css');
 const data = read('resources/js/data/portfolio.ts');
 const heading = read('resources/js/components/portfolio/section-heading.tsx');
 const projects = read('resources/js/components/portfolio/projects.tsx');
+const ui = read('resources/js/data/ui.ts');
+const i18n = read('resources/js/lib/i18n.tsx');
+const header = read('resources/js/components/portfolio/site-header.tsx');
 
 void test('page is built from the portfolio sections in order', () => {
     const order = [
@@ -71,12 +74,17 @@ void test('content lives in the data file, with no invented experience figures',
 
 void test('accessibility and performance safeguards stay in place', () => {
     assert.match(page, /<MotionConfig reducedMotion="user">/);
-    assert.match(page, /Aller au contenu/);
+    assert.match(page, /\{t\(ui\.skipLink\)\}/);
+    assert.match(
+        ui,
+        /skipLink: \{ fr: 'Aller au contenu', en: 'Skip to content' \}/,
+    );
     assert.match(styles, /:focus-visible/);
     assert.match(styles, /prefers-reduced-motion: reduce/);
     assert.match(projects, /loading="lazy"/);
     assert.match(projects, /decoding="async"/);
-    assert.match(projects, /aria-label="Projet précédent"/);
+    assert.match(projects, /aria-label=\{t\(ui\.projects\.previous\)\}/);
+    assert.match(ui, /fr: 'Projet précédent', en: 'Previous project'/);
 });
 
 void test('old showcase components are gone', () => {
@@ -156,7 +164,33 @@ void test('the CV is linked and the Parcours section uses the CV data', () => {
         ),
         'the CV file exists',
     );
-    assert.match(data, /title: 'Certification MOS Office 365 Expert'/);
+    assert.match(data, /fr: 'Certification MOS Office 365 Expert'/);
     assert.match(data, /Développeur Back-end \(stage\)/);
     assert.match(page, /<Experience \/>/);
+});
+
+void test('the site speaks French and English, French first', () => {
+    assert.match(i18n, /export const locales = \['fr', 'en'\] as const/);
+    assert.match(i18n, /export const defaultLocale: Locale = 'fr'/);
+    assert.match(page, /<LocaleProvider>/);
+    assert.match(header, /<LanguageSwitch \/>/);
+
+    for (const [name, source] of [
+        ['portfolio.ts', data],
+        ['ui.ts', ui],
+    ]) {
+        const french = source.match(/\bfr: /g) ?? [];
+        const english = source.match(/\ben: /g) ?? [];
+        assert.ok(french.length > 0, `${name} has French texts`);
+        assert.equal(
+            english.length,
+            french.length,
+            `every French text in ${name} has its English version`,
+        );
+    }
+});
+
+void test('the English CV button says the CV is in French', () => {
+    assert.match(ui, /downloadCv: \{[^}]*en: '[^']*\(French\)'/);
+    assert.match(ui, /cv: \{ fr: 'Mon CV', en: 'CV \(French\)' \}/);
 });

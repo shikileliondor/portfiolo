@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect } from 'react';
 import { profile } from '@/data/portfolio';
+import { ui } from '@/data/ui';
+import { useLocale } from '@/lib/i18n';
 
 /** Shortest time the loading screen stays up, so the animation can play. */
 const MIN_DURATION_MS = 1400;
@@ -28,6 +30,7 @@ type PreloaderProps = {
  * Render it inside <AnimatePresence> so the slide-up can play.
  */
 export function Preloader({ onDone }: PreloaderProps) {
+    const { t } = useLocale();
     const reduceMotion = useReducedMotion();
 
     useEffect(() => {
@@ -69,7 +72,7 @@ export function Preloader({ onDone }: PreloaderProps) {
             transition={{ duration: 0.75, ease: exitEase }}
             className="fixed inset-0 z-100 flex flex-col items-center justify-center gap-6 bg-white"
         >
-            <span className="sr-only">Chargement du portfolio…</span>
+            <span className="sr-only">{t(ui.loading)}</span>
 
             <p
                 aria-hidden="true"

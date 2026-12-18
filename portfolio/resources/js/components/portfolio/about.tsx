@@ -31,7 +31,7 @@ export function About() {
                     ))}
                 </Reveal>
 
-                <dl className="mx-auto mt-16 grid max-w-5xl grid-cols-2 overflow-hidden rounded-xl border border-line lg:grid-cols-4">
+                <dl className="mx-auto mt-16 grid max-w-5xl grid-cols-2 overflow-hidden rounded-xl border border-line lg:grid-cols-3">
                     {facts.map((fact, factIndex) => (
                         <Reveal
                             key={fact.label.fr}
